@@ -1,25 +1,27 @@
-# SOC Field Notes — Detection Engineering Lessons
+# SOC Field Notes — Connected Detection Engineering Posts
 
-A public, English-language SOC training library with a home-page lesson index and eight stable lesson pages. Each lesson contains an explanation, team handoffs, step-by-step guidance, an expected output, and an editable Markdown report template that can be copied or downloaded in the browser.
+A public, English-language SOC learning library. The home page indexes posts; each post can group one or more connected lessons into a single, stable article. Every lesson inside a post has its own Explanation and editable Markdown Report template.
 
-## Add or update a lesson
+## Add a post or lesson
 
-Edit `src/data/sessions.ts`. Each lesson entry includes a unique `slug`, title, purpose, roles, steps, deliverable, report guidance, and report sections. The home-page cards read from this data, and the build script creates a direct static page at `/lessons/<slug>/`. Keep slugs unique and avoid changing one after sharing its URL.
+The content model is data-driven:
 
-The report draft is not uploaded or saved by this site. Do not enter credentials, customer data, or sensitive raw logs; sanitize evidence before sharing or committing a report.
+- Add or edit lesson content in `src/data/sessions.ts`. Each lesson has a unique `slug`, title, purpose, roles, steps, expected deliverable, report guidance, and report fields.
+- Add a post entry in `src/data/posts.ts`. Give it a unique, permanent `slug`, title, description, and an ordered `lessonSlugs` list referencing lessons from `sessions.ts`.
+- One post may contain a single lesson or a full learning series. The homepage creates a post card, and the build creates a direct page at `/posts/<post-slug>/` with in-page links to every Explanation and Report.
+- Keep published slugs stable. Existing `/lessons/<lesson-slug>/` links redirect to the containing post and lesson section.
 
-## Build and preview
-
-Use Node.js 22 and pnpm 10.18.0:
+After editing, run:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
 pnpm check
 pnpm build
 ```
 
-The build outputs the static site to `dist/`, including one `index.html` for every lesson route and a GitHub Pages 404 fallback. GitHub Actions deploys `dist/` to the root Pages site at `https://user-name-lol.github.io/`.
+The root repository keeps an editable source package named `soc-library-source.zip`. Updating that package on the `main` branch runs GitHub Actions, which validates and builds it before publishing the static site to `https://user-name-lol.github.io/`.
+
+Report drafts stay in the visitor's browser tab only; they are not uploaded or saved automatically. Do not enter credentials, customer data, or sensitive raw logs. Sanitize evidence before sharing or committing a report.
 
 ## Safety
 
