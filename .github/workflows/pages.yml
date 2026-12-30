@@ -3,6 +3,9 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - soc-library-source.zip
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
@@ -24,18 +27,42 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Extract source package
+        run: |
+          mkdir -p site
+          unzip -q soc-library-source.zip -d site
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile
+
+      - name: Check TypeScript
+        working-directory: site
+        run: pnpm check
+
+      - name: Build homepage and post routes
+        working-directory: site
+        run: pnpm build
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Extract the static site
-        run: |
-          mkdir -p dist
-          unzip -q github-pages-bundle.zip -d dist
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: site/dist
 
       - name: Deploy to GitHub Pages
         id: deployment
